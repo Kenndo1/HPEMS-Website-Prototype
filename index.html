@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HPEMS | Hospital Patient & Equipment Management</title>
+<style>
+:root{--navy:#142b4a;--blue:#2463a6;--pale:#eef4fa;--ink:#1d2939;--muted:#667085;--line:#d9e2ec;--white:#fff;--green:#18794e;--amber:#9a6700;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1120px)/2));}
+header .brand{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.8}
+header h1{margin:7px 0 4px;font-size:26px}header p{margin:0;color:#d7e5f5;font-size:14px}
+main{max-width:1120px;margin:26px auto;padding:0 18px 50px}
+.notice{background:#fff7e6;border:1px solid #f2d28b;color:#704d00;padding:12px 15px;border-radius:9px;font-size:13px;line-height:1.5;margin-bottom:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{border:1px solid var(--line);background:white;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--navy)}
+.tab.active{background:var(--blue);border-color:var(--blue);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 4px 18px #183b5b0a}
+.panel h2{margin:0 0 5px;font-size:21px}.intro{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:700;color:#344054}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:10px 11px;font:14px Arial;background:#fff;color:var(--ink)}
+textarea{min-height:82px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button.primary,button.secondary{border:0;border-radius:7px;padding:11px 16px;font-weight:700;cursor:pointer}
+button.primary{background:var(--blue);color:white}button.secondary{background:#edf2f7;color:var(--navy);border:1px solid var(--line)}
+button:focus,input:focus,select:focus,textarea:focus{outline:3px solid #9bc5f4;outline-offset:1px}
+.result{margin-top:18px;border:1px solid var(--line);border-radius:9px;padding:15px;background:#f8fafc;display:none;line-height:1.5}
+.result.show{display:block}.result strong{color:var(--navy)}
+.warning{background:#fff1f0;border:1px solid #f3b7b3;color:#8a1c13;padding:12px;border-radius:8px;margin-top:12px;font-size:13px}
+.success{background:#ecfdf3;border:1px solid #abefc6;color:#05603a;padding:12px;border-radius:8px;margin-top:12px;font-size:13px}
+.status{display:inline-block;border-radius:30px;padding:4px 9px;background:#fff1cc;color:#805b00;font-size:12px;font-weight:700}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:16px}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">HPEMS · Learning prototype</div>
+  <h1>Hospital Patient & Equipment Management System</h1>
+  <p>A practice interface based on the two use cases in your unit material</p>
+</header>
+<main>
+  <div class="notice"><strong>Demonstration only:</strong> This is a student prototype using fictional sample data. Do not enter real patient details or use it to make clinical decisions. It does not save records to a hospital system or send prescriptions to a pharmacy.</div>
+  <nav class="tabs" aria-label="Choose a workflow">
+    <button class="tab active" id="medTab" type="button" onclick="showPanel('med')">Prescribe Medication</button>
+    <button class="tab" id="equipTab" type="button" onclick="showPanel('equip')">Report / Repair Equipment</button>
+  </nav>
+
+  <section class="panel" id="medPanel">
+    <h2>Prescribe Medication</h2>
+    <p class="intro">Doctor workflow: find a registered patient, review the demonstration history and allergy warning, enter prescription details and save a simulated record.</p>
+    <form id="medForm">
+      <div class="grid">
+        <div class="field">
+          <label for="patientId">Patient ID</label>
+          <input id="patientId" value="DEMO-1001" required>
+        </div>
+        <div class="field">
+          <label for="doctorName">Doctor name (demo)</label>
+          <input id="doctorName" placeholder="Enter doctor name" required>
+        </div>
+        <div class="field full">
+          <label for="patientLookup">Patient record (sample)</label>
+          <select id="patientLookup">
+            <option value="DEMO-1001">DEMO-1001 — Alex Example (fictional)</option>
+            <option value="DEMO-1002">DEMO-1002 — Sam Sample (fictional)</option>
+            <option value="missing">No matching sample record</option>
+          </select>
+          <div class="small">Changing this selection fills the demonstration patient ID. These are not real patient records.</div>
+        </div>
+        <div class="field full">
+          <label for="history">Medical history / current treatment (demo)</label>
+          <textarea id="history" readonly>Sample record: demonstration history only. Review the patient's record in a real authorised system.</textarea>
+        </div>
+        <div class="field full">
+          <label for="allergies">Recorded allergies / warnings (demo)</label>
+          <div id="allergyBox" class="warning">Sample warning: fictional allergy flag present. Review this warning. This prototype does not determine whether a medication is safe.</div>
+        </div>
+        <div class="field">
+          <label for="medName">Medication name</label>
+          <input id="medName" placeholder="Enter a demonstration medication name" required>
+        </div>
+        <div class="field">
+          <label for="dosage">Dosage</label>
+          <input id="dosage" placeholder="Enter dosage as supplied by your exercise" required>
+        </div>
+        <div class="field">
+          <label for="frequency">Frequency</label>
+          <input id="frequency" placeholder="e.g. As specified in the scenario" required>
+        </div>
+        <div class="field">
+          <label for="duration">Duration</label>
+          <input id="duration" placeholder="e.g. As specified in the scenario" required>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit">Save demo prescription</button>
+        <button class="secondary" type="reset">Clear form</button>
+      </div>
+    </form>
+    <div id="medResult" class="result" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="equipPanel" hidden>
+    <h2>Report and Repair Faulty Equipment</h2>
+    <p class="intro">Biomedical technician workflow: locate registered equipment, record the fault, mark it unavailable while under maintenance, record repair work and safety checks, then update its status.</p>
+    <form id="equipForm">
+      <div class="grid">
+        <div class="field">
+          <label for="equipmentId">Equipment ID</label>
+          <input id="equipmentId" value="EQ-DEMO-01" required>
+        </div>
+        <div class="field">
+          <label for="technician">Biomedical technician</label>
+          <input id="technician" placeholder="Enter technician name" required>
+        </div>
+        <div class="field">
+          <label for="equipmentName">Equipment</label>
+          <select id="equipmentName">
+            <option>Patient monitor (fictional)</option>
+            <option>Infusion pump (fictional)</option>
+            <option>Wheelchair (fictional)</option>
+            <option>Other demonstration equipment</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="faultDate">Date fault identified</label>
+          <input id="faultDate" type="date" required>
+        </div>
+        <div class="field full">
+          <label for="faultDescription">Fault description</label>
+          <textarea id="faultDescription" placeholder="Describe the fault found during inspection" required></textarea>
+        </div>
+        <div class="field full">
+          <label for="repairDetails">Repair work / parts used</label>
+          <textarea id="repairDetails" placeholder="Record work completed, parts used, or why repair could not be completed"></textarea>
+        </div>
+        <div class="field">
+          <label for="safetyCheck">Safety check outcome</label>
+          <select id="safetyCheck">
+            <option value="not-done">Not yet completed</option>
+            <option value="pass">Passed (demonstration only)</option>
+            <option value="fail">Failed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="approval">Approval required?</label>
+          <select id="approval">
+            <option value="no">No approval indicated in this demo</option>
+            <option value="pending">Yes — awaiting department head</option>
+            <option value="approved">Yes — approved in this demo</option>
+            <option value="rejected">Yes — rejected in this demo</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit">Save maintenance demo record</button>
+        <button class="secondary" type="reset">Clear form</button>
+      </div>
+    </form>
+    <div id="equipResult" class="result" role="status" aria-live="polite"></div>
+  </section>
+  <footer>HPEMS student prototype · No real patient or equipment records are stored.</footer>
+</main>
+<script>
+function showPanel(which){
+  const med=which==='med';
+  document.getElementById('medPanel').hidden=!med;
+  document.getElementById('equipPanel').hidden=med;
+  document.getElementById('medTab').classList.toggle('active',med);
+  document.getElementById('equipTab').classList.toggle('active',!med);
+}
+const patientLookup=document.getElementById('patientLookup');
+patientLookup.addEventListener('change',()=>{
+  const id=patientLookup.value;
+  document.getElementById('patientId').value=id==='missing'?'':id;
+  const history=document.getElementById('history');
+  const warning=document.getElementById('allergyBox');
+  if(id==='missing'){
+    history.value='No matching demonstration record.';
+    warning.className='warning'; warning.textContent='Patient record not found. Check the patient ID and search again.';
+  } else if(id==='DEMO-1001'){
+    history.value='Sample record: demonstration history only. Review the patient record in a real authorised system.';
+    warning.className='warning'; warning.textContent='Sample warning: fictional allergy flag present. Review this warning. This prototype does not determine whether a medication is safe.';
+  } else {
+    history.value='Sample record: no additional demonstration history supplied.';
+    warning.className='success'; warning.textContent='No allergy flag is included in this fictional sample. This is not a clinical safety check.';
+  }
+});
+document.getElementById('medForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const result=document.getElementById('medResult');
+  const patient=document.getElementById('patientLookup').value;
+  result.className='result show';
+  if(patient==='missing'){
+    result.innerHTML='<strong>Patient record not found.</strong><p>Check the patient ID and select a valid demonstration record. No prescription was saved.</p>';
+    return;
+  }
+  result.innerHTML='<strong>Demo prescription recorded in this page.</strong><p>Patient: '+escapeText(patient)+'<br>Doctor: '+escapeText(document.getElementById('doctorName').value)+'<br>Medication: '+escapeText(document.getElementById('medName').value)+'<br>Dosage: '+escapeText(document.getElementById('dosage').value)+'<br>Frequency: '+escapeText(document.getElementById('frequency').value)+'<br>Duration: '+escapeText(document.getElementById('duration').value)+'</p><p class="small">Demo status: saved in the browser session only; pharmacy transmission is not connected or confirmed. No clinical validation has been performed.</p>';
+});
+document.getElementById('equipForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const result=document.getElementById('equipResult');
+  const safety=document.getElementById('safetyCheck').value;
+  const approval=document.getElementById('approval').value;
+  let status='Under maintenance / unavailable';
+  let explanation='Keep the equipment unavailable in this demonstration.';
+  if(safety==='pass' && (approval==='no'||approval==='approved')){
+    status='Eligible to be marked available in this demonstration';
+    explanation='The sample safety check is marked passed and approval is not pending. A real system would still require authorised procedures and verified checks.';
+  } else if(safety==='fail'){
+    status='Out of service / unavailable';
+    explanation='Safety checks failed. The equipment must remain unavailable in this demonstration.';
+  } else if(approval==='pending'){
+    status='Awaiting department head approval';
+    explanation='The equipment remains unavailable while approval is pending.';
+  } else if(approval==='rejected'){
+    status='Approval rejected / unavailable';
+    explanation='The equipment remains unavailable.';
+  } else if(safety==='not-done'){
+    explanation='Safety checks have not been completed, so the equipment remains unavailable.';
+  }
+  result.className='result show';
+  result.innerHTML='<strong>Maintenance demo record updated.</strong><p>Equipment ID: '+escapeText(document.getElementById('equipmentId').value)+'<br>Equipment: '+escapeText(document.getElementById('equipmentName').value)+'<br>Technician: '+escapeText(document.getElementById('technician').value)+'<br>Current demo status: <span class="status">'+status+'</span></p><p>'+explanation+'</p><p class="small">This record is displayed only on this page. It is not stored in a hospital system.</p>';
+});
+function escapeText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('faultDate').value=new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
